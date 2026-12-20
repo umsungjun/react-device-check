@@ -10,6 +10,10 @@ updates:
         dependency-type: production
       dev-dependencies:
         dependency-type: development
+    # typescript-eslint and Next.js cannot load TS 7 yet, so one major bump fails the whole group's CI.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: '/examples/basic'
@@ -20,6 +24,10 @@ updates:
         dependency-type: production
       dev-dependencies:
         dependency-type: development
+    # typescript-eslint and Next.js cannot load TS 7 yet, so one major bump fails the whole group's CI.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: '/examples/nextjs'
@@ -30,6 +38,10 @@ updates:
         dependency-type: production
       dev-dependencies:
         dependency-type: development
+    # typescript-eslint and Next.js cannot load TS 7 yet, so one major bump fails the whole group's CI.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   # The docs site is deployed, so it needs security updates as much as the package does.
   - package-ecosystem: npm
@@ -41,6 +53,10 @@ updates:
         dependency-type: production
       dev-dependencies:
         dependency-type: development
+    # typescript-eslint and Next.js cannot load TS 7 yet, so one major bump fails the whole group's CI.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: '/'
