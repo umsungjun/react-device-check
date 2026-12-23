@@ -1,0 +1,30 @@
+# react-device-check
+
+> React hooks that report the device class (mobile, tablet, desktop) and OS. Zero dependencies, ~1.6 kB min+brotli, MIT, React 17 to 19, safe with server rendering and Next.js hydration.
+
+Install: `npm install react-device-check`
+
+```tsx
+import { useDevice } from 'react-device-check';
+
+const { type, os, isMobile, isTablet, isDesktop, isHydrated } = useDevice();
+// type: 'mobile' | 'tablet' | 'desktop'
+// os: 'ios' | 'android' | 'windows' | 'macos' | 'linux' | 'unknown'
+```
+
+## Behavior worth knowing
+
+- The server render and the first client paint always report `desktop` / `unknown`, so hydration never mismatches. The real values arrive one render later, and `isHydrated` flips to true.
+- iPads that send a Mac User-Agent are reported as `tablet` / `ios` by reading `maxTouchPoints`.
+- Chromium browsers are read through Client Hints first, with the User-Agent as the fallback.
+- `useIsMobile()` and `useOS()` return a single value and tree-shake smaller than `useDevice()`.
+- `useDevicePixelRatio()` returns the reactive device pixel ratio, `1` on the server and the first paint.
+- `detectDevice({ ua })` is a pure function for middleware and other code outside React.
+
+## Docs
+
+- [README and API reference](https://github.com/umsungjun/react-device-check/blob/main/README.md)
+- [Korean README](https://github.com/umsungjun/react-device-check/blob/main/README.ko.md)
+- [Live demo](https://react-device-check-site.vercel.app/)
+- [npm package](https://www.npmjs.com/package/react-device-check)
+- [Source](https://github.com/umsungjun/react-device-check)

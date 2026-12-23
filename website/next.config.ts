@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
   // The repo root has its own lockfile, so pin tracing here so Next doesn't infer the wrong root
   outputFileTracingRoot: path.join(__dirname),
+  headers: async () => [
+    {
+      source: '/:path*',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    },
+  ],
 };
 
 export default nextConfig;
