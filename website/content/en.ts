@@ -115,18 +115,18 @@ export const en: LandingStrings = {
       },
       {
         title: 'Hybrid reactivity',
-        body: 'Device class and OS stay pinned until the page reloads. Touch and orientation update live, so unfolding a foldable or attaching a keyboard to an iPad still gives the right answer.',
+        body: 'Device class and OS stay pinned until the page reloads. Touch and orientation update live, so rotating the screen or attaching a mouse in Samsung DeX still gives the right answer.',
       },
       {
         title: 'Proven in real browsers',
-        body: 'Beyond 98 unit tests, iPhone 15, iPad Pro, Galaxy S24, Galaxy Tab S9, and desktop Chrome and Safari are driven in real browsers to confirm the verdicts and zero errors.',
+        body: 'Beyond 100 unit tests, iPhone 15, iPad Pro, Galaxy S24, Galaxy Tab S9, and desktop Chrome and Safari are driven in real browsers to confirm the verdicts and zero errors.',
       },
     ],
   },
   compare: {
     overline: 'Comparison',
     title: 'What about react-device-detect?',
-    body: "react-device-detect computes its values the moment you import it and freezes them. That breaks under server rendering. It calls iPads desktops, never updates, and because unused parts cannot be dropped it always ships ~13 kB. It has been unmaintained since 2023, and its parser dependency moved to AGPL. react-device-check is a maintained MIT replacement designed around how platforms behave today.",
+    body: "react-device-detect computes its values the moment you import it and freezes them, so under server rendering the server and the browser disagree. An iPad sending the Mac UA comes out as both tablet and desktop, values never update, and because unused parts cannot be dropped it always ships ~14 kB. It has been unmaintained since 2023, and its parser dependency moved to AGPL. react-device-check is a maintained MIT replacement designed around how platforms behave today.",
   },
   api: {
     overline: 'API',

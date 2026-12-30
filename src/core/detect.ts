@@ -11,8 +11,8 @@ const UA_DATA_PLATFORM_MAP: Record<string, OS> = {
   Windows: 'windows',
 };
 
-// Phone-class shortest screen side in CSS px: the largest iPhone is ~440, the smallest iPad is 744.
-const PHONE_SCREEN_MAX = 600;
+// Phone-class shortest screen side in CSS px: the unfolded iPhone Duo is 669 (webkit.org, Safari 27.1 notes), the smallest iPad is 744.
+const PHONE_SCREEN_MAX = 700;
 
 // TV form factors (Android TV, Fire TV 'AFT*' models, Chromecast 'CrKey', Sony BRAVIA, Roku). Android TV UAs carry 'Android' without 'Mobile', which would otherwise land in the tablet bucket, the wrongest fit for a 10-foot no-touch UI; with a three-way taxonomy, desktop is the best fit. \bTV\b also covers 'SMART-TV' and 'Android TV'; SmartTV/GoogleTV lack the word boundary and are listed explicitly.
 const TV_UA = /\bTV\b|SmartTV|GoogleTV|CrKey|Roku|\bAFT[A-Z0-9]|BRAVIA/;

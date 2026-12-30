@@ -44,9 +44,9 @@ The reasoning and the exceptions are spelled out in [how detection works](#how-d
 
 ## Compared with react-device-detect
 
-[react-device-detect](https://www.npmjs.com/package/react-device-detect) computes constants from the UA at import time. That crashes or mismatches under SSR. It also calls iPads desktops. Values never refresh, and because unused parts cannot be dropped it always ships ~13 kB gzip. Maintenance stopped in 2023, and its parser dependency (ua-parser-js v2) moved to AGPL, which blocks modernization.
+[react-device-detect](https://www.npmjs.com/package/react-device-detect) computes constants from the UA at import time, so server HTML and the browser disagree and hydration fails. On an iPad that sends the Mac UA, `isTablet` and `isDesktop` are both `true`. Values never refresh, and because unused parts cannot be dropped it always ships ~14 kB gzip. Maintenance stopped in 2023, and its parser dependency (ua-parser-js v2) moved to AGPL, which blocks modernization.
 
-Almost no library does both Client Hints and UA parsing. `react-device-check` is a maintained MIT alternative designed for how platforms actually behave today.
+`react-device-check` reads Client Hints and the UA together and is a maintained MIT alternative designed for how platforms actually behave today.
 
 ## Installation
 
@@ -99,16 +99,16 @@ Whatever you do not import is dropped at build time. `useIsMobile` on its own co
 
 Returns the full device snapshot and subscribes to reactive changes.
 
-| Field            | Type                                                                 | Lifetime | Notes                                                                |
-| ---------------- | -------------------------------------------------------------------- | -------- | -------------------------------------------------------------------- |
-| `type`           | `'mobile' \| 'tablet' \| 'desktop'`                                  | static   | Device class                                                         |
-| `os`             | `'ios' \| 'android' \| 'windows' \| 'macos' \| 'linux' \| 'unknown'` | static   | OS family                                                            |
-| `isMobile`       | `boolean`                                                            | static   | Shorthand for `type === 'mobile'`                                    |
-| `isTablet`       | `boolean`                                                            | static   | Shorthand for `type === 'tablet'`                                    |
-| `isDesktop`      | `boolean`                                                            | static   | Shorthand for `type === 'desktop'`                                   |
-| `isTouchPrimary` | `boolean`                                                            | reactive | `(pointer: coarse)`. Flips live when a mouse is attached (DeX, iPad) |
-| `orientation`    | `'portrait' \| 'landscape'`                                          | reactive | Viewport orientation, updates on rotation                            |
-| `isHydrated`     | `boolean`                                                            | one-shot | `false` on the server and hydration first paint, `true` right after  |
+| Field            | Type                                                                 | Lifetime | Notes                                                               |
+| ---------------- | -------------------------------------------------------------------- | -------- | ------------------------------------------------------------------- |
+| `type`           | `'mobile' \| 'tablet' \| 'desktop'`                                  | static   | Device class                                                        |
+| `os`             | `'ios' \| 'android' \| 'windows' \| 'macos' \| 'linux' \| 'unknown'` | static   | OS family                                                           |
+| `isMobile`       | `boolean`                                                            | static   | Shorthand for `type === 'mobile'`                                   |
+| `isTablet`       | `boolean`                                                            | static   | Shorthand for `type === 'tablet'`                                   |
+| `isDesktop`      | `boolean`                                                            | static   | Shorthand for `type === 'desktop'`                                  |
+| `isTouchPrimary` | `boolean`                                                            | reactive | `(pointer: coarse)`. Flips live when a mouse is attached (DeX)      |
+| `orientation`    | `'portrait' \| 'landscape'`                                          | reactive | Viewport orientation, updates on rotation                           |
+| `isHydrated`     | `boolean`                                                            | one-shot | `false` on the server and hydration first paint, `true` right after |
 
 **Static** means the value is pinned until the page reloads. **Reactive** means a change re-renders your component.
 
@@ -136,7 +136,9 @@ import { useDevicePixelRatio } from 'react-device-check';
 function Hero() {
   const dpr = useDevicePixelRatio();
   // Fixed width/height, so swapping the source costs no layout shift.
-  return <img src={dpr >= 2 ? hero2x : hero1x} width={800} height={450} alt="" />;
+  return (
+    <img src={dpr >= 2 ? hero2x : hero1x} width={800} height={450} alt="" />
+  );
 }
 ```
 
@@ -210,7 +212,7 @@ Used only in browsers that do not offer Client Hints. Does the string contain `i
 
 This is where an iPad claiming to be a Mac gets caught. A real Mac registers 0 simultaneous touch points; an iPad registers 5. So a "Mac" reporting more than one touch point is an Apple touch device wearing a desktop UA.
 
-Whether that is an iPad or an iPhone in desktop mode comes down to the screen's shorter edge. The largest iPhone sits around 440px and the smallest iPad at 744px, so the two ranges never overlap.
+Whether that is an iPad or an iPhone in desktop mode comes down to the screen's shorter edge. The widest iPhone screen is the unfolded iPhone Duo at 669px and the smallest iPad sits at 744px, so the two ranges never overlap.
 
 In-app webviews such as KakaoTalk and Instagram, and older UA strings, all run through this same order.
 
@@ -256,7 +258,7 @@ pnpm e2e            # Playwright device-matrix E2E against both examples
 
 ## Testing
 
-- 98 unit tests, including a fixture matrix of 48 real UA strings (frozen Chrome UA, iOS 26, iPad desktop mode, DeX, Firefox tablet, KakaoTalk webview, Fire TV, Opera Mini, HarmonyOS NEXT, and more).
+- 100 unit tests, including a fixture matrix of 50 devices with real UA strings (frozen Chrome UA, iOS 26, iPad desktop mode, DeX, Firefox tablet, KakaoTalk webview, Fire TV, Opera Mini, HarmonyOS NEXT, and more).
 - Playwright E2E drives 6 device profiles on real Chromium and WebKit, checking the verdicts, the raw server HTML, and zero hydration errors.
 - CI runs React 17/18/19 compatibility legs, `@arethetypeswrong/cli`, and the size-limit budgets.
 

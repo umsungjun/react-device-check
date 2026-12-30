@@ -44,9 +44,9 @@ Chrome이 UA에서 모델명을 지운 뒤로 모든 안드로이드 기기가 `
 
 ## react-device-detect와 비교
 
-[react-device-detect](https://www.npmjs.com/package/react-device-detect)는 import 시점에 UA를 읽어 상수를 만듭니다. SSR에서 크래시하거나 mismatch를 내는 이유가 여기 있습니다. iPad는 데스크톱으로 잘못 잡습니다. 한번 계산한 값은 갱신되지 않고, 쓰지 않는 코드를 덜어낼 수 없어 ~13 kB(gzip)을 언제나 통째로 내려보냅니다. 2023년 이후로 유지보수가 멈췄고, 파서 의존성인 ua-parser-js v2가 AGPL로 바뀌면서 현대화 길도 막혔습니다.
+[react-device-detect](https://www.npmjs.com/package/react-device-detect)는 import 시점에 UA를 읽어 상수를 만듭니다. 그래서 서버가 만든 HTML과 브라우저의 값이 달라 hydration 에러가 납니다. Mac이라고 적어 보내는 iPad에서는 `isTablet`과 `isDesktop`이 둘 다 `true`입니다. 한번 계산한 값은 갱신되지 않고, 쓰지 않는 코드를 덜어낼 수 없어 ~14 kB(gzip)을 언제나 통째로 내려보냅니다. 2023년 이후로 유지보수가 멈췄고, 파서 의존성인 ua-parser-js v2가 AGPL로 바뀌면서 현대화 길도 막혔습니다.
 
-Client Hints와 UA 파싱을 모두 갖춘 라이브러리는 사실상 없습니다. `react-device-check`는 지금의 플랫폼 현실에 맞춰 새로 설계한 MIT 대안입니다.
+`react-device-check`는 Client Hints와 UA를 함께 읽고, 지금의 플랫폼 현실에 맞춰 새로 설계한 MIT 대안입니다.
 
 ## 설치
 
@@ -99,16 +99,16 @@ function DownloadButton() {
 
 전체 기기 스냅샷을 반환하고 반응형 변경을 구독합니다.
 
-| 필드             | 타입                                                                 | 수명     | 설명                                                          |
-| ---------------- | -------------------------------------------------------------------- | -------- | ------------------------------------------------------------- |
-| `type`           | `'mobile' \| 'tablet' \| 'desktop'`                                  | 정적     | 기기 클래스                                                   |
-| `os`             | `'ios' \| 'android' \| 'windows' \| 'macos' \| 'linux' \| 'unknown'` | 정적     | OS 계열                                                       |
-| `isMobile`       | `boolean`                                                            | 정적     | `type === 'mobile'` 축약                                      |
-| `isTablet`       | `boolean`                                                            | 정적     | `type === 'tablet'` 축약                                      |
-| `isDesktop`      | `boolean`                                                            | 정적     | `type === 'desktop'` 축약                                     |
-| `isTouchPrimary` | `boolean`                                                            | 반응형   | `(pointer: coarse)`. 마우스를 연결하면(DeX, iPad) 실시간 전환 |
-| `orientation`    | `'portrait' \| 'landscape'`                                          | 반응형   | 뷰포트 방향, 회전하면 갱신                                    |
-| `isHydrated`     | `boolean`                                                            | 1회 전환 | 서버와 hydration 첫 페인트에서 `false`, 직후 `true`           |
+| 필드             | 타입                                                                 | 수명     | 설명                                                    |
+| ---------------- | -------------------------------------------------------------------- | -------- | ------------------------------------------------------- |
+| `type`           | `'mobile' \| 'tablet' \| 'desktop'`                                  | 정적     | 기기 클래스                                             |
+| `os`             | `'ios' \| 'android' \| 'windows' \| 'macos' \| 'linux' \| 'unknown'` | 정적     | OS 계열                                                 |
+| `isMobile`       | `boolean`                                                            | 정적     | `type === 'mobile'` 축약                                |
+| `isTablet`       | `boolean`                                                            | 정적     | `type === 'tablet'` 축약                                |
+| `isDesktop`      | `boolean`                                                            | 정적     | `type === 'desktop'` 축약                               |
+| `isTouchPrimary` | `boolean`                                                            | 반응형   | `(pointer: coarse)`. 마우스를 연결하면(DeX) 실시간 전환 |
+| `orientation`    | `'portrait' \| 'landscape'`                                          | 반응형   | 뷰포트 방향, 회전하면 갱신                              |
+| `isHydrated`     | `boolean`                                                            | 1회 전환 | 서버와 hydration 첫 페인트에서 `false`, 직후 `true`     |
 
 **정적**은 페이지를 새로 열기 전까지 값이 고정된다는 뜻이고, **반응형**은 상황이 바뀌면 다시 렌더된다는 뜻입니다.
 
@@ -136,7 +136,9 @@ import { useDevicePixelRatio } from 'react-device-check';
 function Hero() {
   const dpr = useDevicePixelRatio();
   // width/height를 고정해 두면 소스만 바뀌므로 레이아웃이 흔들리지 않습니다.
-  return <img src={dpr >= 2 ? hero2x : hero1x} width={800} height={450} alt="" />;
+  return (
+    <img src={dpr >= 2 ? hero2x : hero1x} width={800} height={450} alt="" />
+  );
 }
 ```
 
@@ -210,7 +212,7 @@ Client Hints를 주지 않는 브라우저에서만 씁니다. 문자열에 `iPh
 
 Mac을 자처하는 iPad가 여기서 걸러집니다. 진짜 Mac은 동시에 인식하는 터치 지점이 0개인데 iPad는 5개입니다. "Mac이라는데 터치 지점이 1개보다 많다"면 데스크톱 UA를 쓰는 Apple 터치 기기라는 뜻입니다.
 
-그게 iPad인지 데스크톱 모드를 켠 iPhone인지는 화면의 짧은 쪽 길이로 나눕니다. 가장 큰 iPhone이 440px 언저리, 가장 작은 iPad가 744px이라 두 범위가 겹치지 않습니다.
+그게 iPad인지 데스크톱 모드를 켠 iPhone인지는 화면의 짧은 쪽 길이로 나눕니다. 가장 넓은 iPhone 화면은 펼친 iPhone Duo의 669px, 가장 작은 iPad는 744px이라 두 범위가 겹치지 않습니다.
 
 카카오톡·인스타그램 같은 인앱 웹뷰와 옛날 UA 문자열도 모두 이 순서를 그대로 지납니다.
 
@@ -256,7 +258,7 @@ pnpm e2e            # 두 예제에 대한 Playwright 기기 매트릭스 E2E
 
 ## 테스트
 
-- 단위 테스트 98개. 실제 UA 문자열 48개를 픽스처 매트릭스로 돌립니다(동결된 Chrome UA, iOS 26, iPad 데스크톱 모드, DeX, Firefox 태블릿, 카카오톡 웹뷰, Fire TV, Opera Mini, HarmonyOS NEXT 등).
+- 단위 테스트 100개. 실제 UA 문자열을 보내는 기기 50종을 픽스처 매트릭스로 돌립니다(동결된 Chrome UA, iOS 26, iPad 데스크톱 모드, DeX, Firefox 태블릿, 카카오톡 웹뷰, Fire TV, Opera Mini, HarmonyOS NEXT 등).
 - Playwright E2E는 기기 프로필 6개를 실제 Chromium/WebKit로 띄워 판별 결과와 서버 원본 HTML, hydration 에러 0건을 확인합니다.
 - CI는 React 17/18/19 호환 레그, `@arethetypeswrong/cli`, size-limit 예산을 실행합니다.
 

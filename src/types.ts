@@ -29,7 +29,7 @@ export interface StaticDeviceInfo {
 /** Full snapshot returned by `useDevice()`. */
 export interface DeviceInfo extends StaticDeviceInfo {
   /**
-   * Reactive: the primary pointer is coarse (touch). Flips live when e.g. a mouse is attached in Samsung DeX or an iPad enters Stage Manager.
+   * Reactive: the primary pointer is coarse (touch). Flips live when e.g. a mouse is attached in Samsung DeX. iPadOS keeps reporting coarse even with a mouse or trackpad.
    */
   isTouchPrimary: boolean;
   /** Reactive: current viewport orientation. */

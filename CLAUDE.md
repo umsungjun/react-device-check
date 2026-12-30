@@ -54,7 +54,7 @@ Server render and hydration first paint both return the frozen default (`desktop
 
 ### Testing
 
-- `src/test/fixtures.ts`: 48 real-world UA fixtures; `detect.test.ts` runs the matrix via pure injection (no global mocks). Update the fixture counts in both READMEs and this file when adding fixtures, and the unit-test counts in both READMEs plus `website/content/en.ts` and `ko.ts`.
+- `src/test/fixtures.ts`: 50 real-world UA fixtures; `detect.test.ts` runs the matrix via pure injection (no global mocks). Update the fixture counts in both READMEs and this file when adding fixtures, and the unit-test counts in both READMEs plus `website/content/en.ts` and `ko.ts`.
 - `src/test/helpers.ts` (`vi.stubGlobal` navigator stub, `stubDevicePixelRatio`, `dprQuery`) + `matchMediaMock.ts` (controllable harness) for store/hook tests; `setup.ts` resets the session caches and unstubs globals after each test.
 - `matchMediaMock.ts` keys off the raw query string with no media-query semantics, so DPR tests must drive the exact generated query (`dprQuery(2)`) and re-read `listenerCount` on the new string after a change.
 - Hook tests use **probe components, not renderHook**: the React 17 CI leg pins RTL 12 which has no renderHook.

@@ -195,6 +195,22 @@ export const FIXTURES: Fixture[] = [
     expected: { type: 'mobile', os: 'ios' },
   },
   {
+    name: 'Unfolded iPhone Duo "Request Desktop Website" (widest phone screen)',
+    ua: SAFARI_DESKTOP_UA,
+    maxTouchPoints: 5,
+    platform: 'MacIntel',
+    screen: { width: 669, height: 951 },
+    expected: { type: 'mobile', os: 'ios' },
+  },
+  {
+    name: 'iPad mini desktop mode (narrowest iPad screen)',
+    ua: SAFARI_DESKTOP_UA,
+    maxTouchPoints: 5,
+    platform: 'MacIntel',
+    screen: { width: 744, height: 1133 },
+    expected: { type: 'tablet', os: 'ios' },
+  },
+  {
     name: 'Real Mac Safari (mtp 0)',
     ua: SAFARI_DESKTOP_UA,
     maxTouchPoints: 0,
